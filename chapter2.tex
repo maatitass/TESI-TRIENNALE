@@ -1,0 +1,100 @@
+\chapter{Previsioni di Serie Storiche}
+
+Una volta effettuata un'analisi accurata della serie temporale, identificandone le componenti strutturali, lo step successivo naturale è quello di utilizzare questa conoscenza per fare predizioni sui valori futuri. Questo passaggio rappresenta l'evoluzione dall'analisi descrittiva, che si concentra sulla comprensione del comportamento storico della serie, all'analisi predittiva, orientata alla stima di scenari futuri.
+
+La \textbf{previsione su serie storiche} rappresenta il processo sistematico e metodologicamente rigoroso di predizione di valori futuri di una serie temporale, basandosi sui pattern strutturali, relazioni statistiche e tendenze evolutive identificate attraverso l'analisi dei dati storici osservati \cite{hyndman2018forecasting,box1970time}.
+
+A differenza di una semplice estrapolazione lineare, la previsione mira a catturare la complessità intrinseca della dinamica temporale, modellando esplicitamente le componenti deterministiche (trend e stagionalità) e stocastiche (fluttuazioni casuali) che caratterizzano l'evoluzione della serie nel tempo.
+
+\section{Fondamenti Concettuali}
+
+Il forecasting poggia su alcuni assunti fondamentali\cite{hamilton1994time,brockwell2002introduction,makridakis1998}:
+
+\textbf{Principio di Continuità}: si assume che i pattern e le relazioni osservate nel passato mantengano una certa stabilità nel futuro prossimo. Questo non implica che la serie sia stazionaria, ma che le leggi che governano la sua evoluzione rimangano relativamente costanti.
+
+\textbf{Informazione Storica}: la storia della serie contiene informazioni sufficienti per caratterizzare il processo generativo sottostante. L'analisi preliminare effettuata ha proprio lo scopo di estrarre e quantificare queste informazioni.
+
+\textbf{Modellabilità}: esiste una struttura matematica (deterministica, stocastica o ibrida) in grado di approssimare adeguatamente il processo che ha generato i dati osservati.
+
+\section{Tipologie di Forecasting}
+
+La classificazione dei metodi di forecasting può essere effettuata secondo diversi criteri che caratterizzano l'approccio metodologico e gli obiettivi analitici. Queste tipologie non sono mutuamente esclusive ma definiscono uno spazio multidimensionale di possibili strategie previsionali.
+
+\subsection{Forecasting Univariato vs Multivariato}
+
+\textbf{Forecasting Univariato}Il forecasting univariato si concentra sulla previsione di una singola serie temporale utilizzando esclusivamente i suoi dati storici. L’assunzione fondamentale è che la dinamica passata della variabile target contenga informazioni sufficienti per generare previsioni accurate.
+
+\textbf{Forecasting Multivariato} Il forecasting multivariato riguarda la previsione congiunta di più serie temporali correlate, sfruttando le relazioni di interdipendenza tra le variabili per migliorare l’accuratezza predittiva \cite{lutkepohl2005new,chatfield2003analysis,hyndman2018forecasting}.
+\subsection{Point Forecast vs Interval Forecast}
+
+\textbf{Point Forecast} Il point forecast fornisce una singola stima puntuale per ogni valore futuro, e rappresenta la media della distribuzione predittiva. È l'approccio più comune caratterizzato da semplicità interpretativa e computazionale.
+
+\textbf{Interval Forecast} L'interval forecast va oltre la stima puntuale quantificando anche l'incertezza. Oltre al punto stimato del valore futuro, fornisce intervalli di confidenza \cite{hyndman2018forecasting,armstrong2001} e distribuzioni di probabilità complete dei valori futuri.
+
+\subsection{One-step-ahead vs Multi-step-ahead}
+
+\textbf{One-step-ahead Forecasting} Nel forecasting one-step-ahead viene predetto solo il prossimo valore della serie temporale. Una volta osservato il valore reale, questo viene incorporato nel modello per predire il periodo successivo.
+
+\textbf{Multi-step-ahead Forecasting} Il forecasting multi-step-ahead predice simultaneamente multipli valori futuri \cite{makridakis1998,hyndman2018forecasting}, affrontando la sfida di mantenere accuratezza su orizzonti estesi. Esistono tre strategie principali:
+
+\begin{itemize}
+    \item \textbf{Recursive}: utilizza previsioni one-step per alimentare previsioni successive. Semplice ma soggetta ad accumulo di errori che si propagano lungo l'orizzonte.
+    \item \textbf{Direct}: addestra modelli separati per ogni orizzonte temporale. Evita accumulo errori ma richiede maggiore complessità computazionale.
+    \item \textbf{MIMO}: un singolo modello predice tutti gli orizzonti simultaneamente, bilanciando complessità e accuratezza.
+\end{itemize}
+
+\section{Metriche di Valutazione}
+
+La valutazione quantitativa delle performance dei modelli di forecasting è un elemento essenziale per misurare l’efficacia delle varie metodologie e selezionare il modello più adatto.
+Le metriche di valutazione forniscono criteri oggettivi e standardizzati per confrontare approcci alternativi e quantificare la qualità delle previsioni.
+
+Le metriche possono essere applicate su due differenti insiemi di dati, che riflettono modalità distinte di analisi delle prestazioni:
+
+\begin{itemize}
+    \item \textbf{Valutazione In-sample.} Le metriche vengono calcolate sui dati utilizzati per l’addestramento del modello. Questo approccio consente di verificare quanto bene il modello riesca ad adattarsi ai dati noti, ma tende a sovrastimare l’accuratezza reale e può nascondere fenomeni di overfitting.
+    \item \textbf{Valutazione Out-of-sample.} Le metriche vengono calcolate su dati non utilizzati durante l’addestramento. Questa modalità rappresenta lo standard per una valutazione realistica delle capacità predittive, poiché simula condizioni operative reali e misura la capacità del modello di generalizzare a nuovi dati.
+\end{itemize}
+
+Le metriche, inoltre, possono essere classificate in diverse categorie in base alle loro caratteristiche e finalità d'uso.
+
+
+\subsection{Metriche Basate su Errori Assoluti}
+
+\textbf{Mean Absolute Error (MAE)}  
+\begin{equation}
+MAE = \frac{1}{n}\sum_{t=1}^{n}|y_t - \hat{y}_t|
+\end{equation}
+
+Il MAE rappresenta la media degli errori assoluti \cite{hyndman2018forecasting,armstrong2001} e fornisce una misura diretta della deviazione media delle previsioni dai valori osservati.  
+Penalizza in modo \textit{lineare} gli errori, assegnando a ciascuno lo stesso peso indipendentemente dalla sua magnitudine. È quindi \textit{robusto} rispetto alla presenza di outlier.
+
+\textbf{Mean Absolute Percentage Error (MAPE)}  
+\begin{equation}
+MAPE = \frac{1}{n}\sum_{t=1}^{n}\left|\frac{y_t - \hat{y}_t}{y_t}\right| \times 100
+\end{equation}
+
+Il MAPE esprime l’errore come percentuale del valore osservato, rendendolo \textit{scale-invariant} e permettendo confronti tra serie con ordini di grandezza diversi.  
+Penalizza proporzionalmente di più gli errori \textit{relativi a valori piccoli} della serie, poiché la divisione per \( y_t \) amplifica gli scostamenti quando il denominatore è basso.
+
+\subsection{Metriche Basate su Errori Quadratici}
+
+\textbf{Root Mean Square Error (RMSE)}  
+\begin{equation}
+RMSE = \sqrt{\frac{1}{n}\sum_{t=1}^{n}(y_t - \hat{y}_t)^2}
+\end{equation}
+
+L’RMSE rappresenta la radice quadrata della media degli errori al quadrato \cite{box1970time,hyndman2018forecasting}.  
+Penalizza \textit{fortemente gli errori di grande ampiezza}, poiché la squadratura amplifica gli scostamenti più elevati. È quindi più sensibile agli outlier rispetto al MAE.
+
+\textbf{Mean Square Error (MSE)}  
+\begin{equation}
+MSE = \frac{1}{n}\sum_{t=1}^{n}(y_t - \hat{y}_t)^2
+\end{equation}
+
+Il MSE è la versione non radicalizzata dell’RMSE, utile principalmente per l’ottimizzazione matematica e per confronti relativi tra modelli.  
+Come l’RMSE, penalizza in modo \textit{quadratico} gli errori grandi, ma con un effetto di scala ancora più accentuato, rendendolo particolarmente \textit{sensibile agli outlier}.
+
+\subsection{Confronto tra Metriche}
+
+Le metriche basate su errori assoluti (MAE, MAPE) risultano più stabili e interpretabili, mentre quelle basate su errori quadratici (MSE, RMSE) enfatizzano maggiormente le deviazioni elevate.  
+La scelta della metrica dipende quindi dal contesto applicativo: il MAE è preferibile quando si desidera una valutazione robusta agli outlier, mentre l’RMSE è più adatto quando gli errori grandi devono essere maggiormente penalizzati.

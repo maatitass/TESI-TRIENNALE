@@ -1,0 +1,95 @@
+\chapter{Confronto Modelli}
+\section{Confronto}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Sensore & VAR (baseline) & TFT & LSTM & Migliore \\
+\midrule
+MT\_248 & 7.15 & 7.93 (+11\%) & 10.75 (+50\%) & VAR \\
+MT\_249 & 4.84 & 6.02 (+24\%) & 7.84 (+62\%) & VAR \\
+MT\_250 & 3.96 & 4.56 (+15\%) & 6.45 (+63\%) & VAR \\
+MT\_251 & 3.84 & 5.02 (+31\%) & 6.37 (+66\%) & VAR \\
+MT\_252 & 10.80 & 16.93 (+57\%) & 16.83 (+56\%) & VAR \\
+\bottomrule
+\end{tabular}
+\caption{Confronto MAE tra modelli (VAR come baseline)}
+\label{tab:comparison_mae_var}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Sensore & VAR (baseline) & TFT & LSTM & Migliore \\
+\midrule
+MT\_248 & 10.91 & 14.29 (+31\%) & 16.53 (+52\%) & VAR \\
+MT\_249 & 7.23 & 9.69 (+34\%) & 11.47 (+59\%) & VAR \\
+MT\_250 & 5.84 & 8.12 (+39\%) & 9.92 (+70\%) & VAR \\
+MT\_251 & 5.82 & 8.45 (+45\%) & 8.61 (+48\%) & VAR \\
+MT\_252 & 17.27 & 27.52 (+59\%) & 23.04 (+33\%) & VAR \\
+\bottomrule
+\end{tabular}
+\caption{Confronto RMSE tra modelli (VAR come baseline)}
+\label{tab:comparison_rmse_var}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Sensore & VAR (baseline) & TFT & LSTM & Migliore \\
+\midrule
+MT\_248 & 5.18 & 5.52 (+7\%) & 7.32 (+41\%) & VAR \\
+MT\_249 & 6.64 & 8.01 (+21\%) & 11.30 (+70\%) & VAR \\
+MT\_250 & 4.81 & 5.71 (+19\%) & 7.34 (+53\%) & VAR \\
+MT\_251 & 5.60 & 7.30 (+30\%) & 9.20 (+64\%) & VAR \\
+MT\_252 & 5.72 & 9.65 (+69\%) & 9.93 (+74\%) & VAR \\
+\bottomrule
+\end{tabular}
+\caption{Confronto MAPE tra modelli (VAR come baseline)}
+\label{tab:comparison_mape_var}
+\end{table}
+
+\newpage
+\section{Analisi delle Performance per Modello}
+
+Le Tabelle 6.1--6.3 rivelano una dominanza sistematica del Vector Autoregression (VAR) su tutti i cinque sensori analizzati, come visualizzato sinteticamente nella Figura 6.1 attraverso il confronto grafico delle metriche MAE e RMSE. 
+Il VAR supera il TFT dell'11--57\% nel MAE e del 31--59\% nell'RMSE, mentre i margini rispetto all'LSTM sono ancora più ampi (50--66\% nel MAE, 33--70\% nell'RMSE). 
+Questa supremazia uniforme attraverso tutte le metriche e sensori evidenzia la superiorità del modello statistico nel contesto specifico analizzato.
+
+\subsection{Vector Autoregression (VAR)}
+
+La superiorità del VAR può essere attribuita alla convergenza ottimale tra le caratteristiche strutturali dei dati e l'architettura del modello. 
+L'analisi esplorativa ha evidenziato serie stazionarie con pattern ciclici marcati e forte interdipendenza tra sensori, confermata dalle elevate correlazioni e dalla causalità di Granger diffusa. 
+In questo contesto, il VAR risulta naturalmente adatto poiché:
+
+\begin{itemize}
+    \item Il dimensionamento appropriato dell'ordine di ritardo (50 lag) consente di catturare efficacemente le periodicità rilevanti (giornaliera e settimanale) senza sovra-parametrizzazione.
+    \item La modellazione esplicita delle interdipendenze tra serie attraverso la matrice dei coefficienti autoregressivi sfrutta ottimalmente la struttura di correlazione osservata.
+    \item L'approccio multi-equazione permette di catturare simultaneamente le dinamiche individuali e le relazioni cross-variabili.
+    \item La parsimonia parametrica del modello lineare evita l'overfitting tipico di architetture più complesse su dataset di dimensioni moderate.
+\end{itemize}
+
+\subsection{Temporal Fusion Transformer (TFT)}
+
+Nonostante le capacità avanzate dell'architettura, il TFT presenta performance sistematicamente inferiori al VAR, con scarti particolarmente evidenti sui sensori a maggior consumo (MT\_252: +57\% MAE, +59\% RMSE). 
+Questo risultato suggerisce che la complessità architetturale del TFT potrebbe essere eccessiva rispetto alla struttura relativamente semplice del problema.
+
+Il lookback esteso (168 ore) e i meccanismi di attenzione multi-head, pur consentendo in teoria di catturare pattern complessi, potrebbero introdurre rumore nell'apprendimento quando applicati a serie con dinamiche prevalentemente lineari e stazionarie. 
+L'adozione della loss function MAE, seppur robusta agli outlier, potrebbe inoltre penalizzare la capacità del modello di adattarsi finemente alle variazioni locali catturate più efficacemente dal VAR attraverso i suoi parametri specifici per ogni serie.
+
+\subsection{Long Short-Term Memory (LSTM)}
+
+L'LSTM registra le performance più deboli, con scarti del 50--66\% nel MAE rispetto al VAR. 
+Questa sottoperformance può essere attribuita a diverse limitazioni architetturali nel contesto specifico:
+
+\begin{itemize}
+    \item La memoria sequenziale delle LSTM, ottimizzata per catturare dipendenze temporali lunghe in sequenze complesse, risulta sovradimensionata per serie con pattern ciclici regolari e prevedibili.
+    \item L'approccio univariato dell'implementazione utilizzata non sfrutta le forti correlazioni cross-series identificate nell'analisi esplorativa.
+    \item La loss function MSE può amplificare l'impatto degli errori sui picchi di consumo, degradando le performance complessive.
+    \item La complessità dell'ottimizzazione delle reti neurali ricorrenti può essere controproducente su dataset con struttura temporale relativamente semplice.
+\end{itemize}
+
+

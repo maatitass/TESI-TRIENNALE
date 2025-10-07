@@ -1,0 +1,77 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[italian]{babel}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+\usepackage[parfill]{parskip}
+
+\usepackage{booktabs}
+\usepackage{textcomp}
+\usepackage{graphicx}   % <-- graphicx (non 'graphics')
+\usepackage{float}
+\usepackage{color}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{hyperref}
+% \usepackage{cite}     % <-- RIMOSSO: incompatibile con biblatex
+\usepackage{calc}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{pdfpages}
+\usepackage{footnote}
+\usepackage[bottom]{footmisc}
+\usepackage{multirow}
+\usepackage{threeparttable}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{array}
+\usepackage{rotating}
+\usepackage{setspace}
+\usepackage{wrapfig}
+\usepackage{placeins}
+\usepackage{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+
+% ---- BIBLIOGRAFIA ----
+\usepackage[backend=biber,style=ieee,sorting=ynt]{biblatex} % <-- senza 'bibintoc'
+\usepackage{csquotes}
+\addbibresource{reference.bib} % assicurati che il nome del file sia questo
+
+% ---- Algoritmi: rendi \Call robusto ----
+\usepackage{etoolbox}
+\robustify{\Call}
+
+\graphicspath{{./images/}}
+\captionsetup{compatibility=false}
+
+% tua macro
+\algnewcommand{\LineComment}[1]{\State{\(\triangleright\) #1}}
+\algrenewcommand\Return{\State{\algorithmicreturn{} }}
+
+\begin{document}
+\begin{titlepage}
+    \input{frontispiace}
+\end{titlepage}
+
+\include{abstract}
+
+\tableofcontents
+
+\input{chapter1}
+\input{chapter2}
+\input{chapter3}
+\input{chapter4}
+\input{chapter5}
+\input{chapter6}
+\input{chapter7}
+
+\nocite{*}
+% Stampa una sola volta e inserisci in ToC qui:
+\printbibliography[heading=bibintoc,title={Bibliografia}]
+
+\end{document}
+

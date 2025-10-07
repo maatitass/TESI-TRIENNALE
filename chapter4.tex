@@ -1,0 +1,256 @@
+\chapter{Analisi dei Dati}
+Per effettuare un confronto fra modelli è stato scelto il dataset: \textit{ElectricityLoadDiagrams20112014} fornito da \texttt{UC Irvine} \cite{electricityloaddiagrams20112014_321}.
+Il dataset contiene il consumo elettrico di 370 clienti raccolti nel corso di 4 anni (dal 2011-01-01 al 2015-01-01) con dati raccolti in \textit{kW} ogni 15 minuti.
+
+\section{Preparazione dei Dati}
+
+Il dataset originale presenta 370 colonne, ognuna contenente 140.256 righe, con un totale di 51.894.720 valori al suo interno.
+
+\begin{table}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+& MT\_001 & MT\_002 & MT\_003 & MT\_368 & MT\_369 & MT\_370 \\
+timestamp & & & & & & \\
+\midrule
+2011-01-01 00:15:00 & 0.000000 & 0.000000 & 0.000000 & 0.000000 & 0.000000 & 0.000000 \\
+2011-01-01 00:30:00 & 0.000000 & 0.000000 & 0.000000 & 0.000000 & 0.000000 & 0.000000 \\
+2011-01-01 00:45:00 & 0.000000 & 0.000000 & 0.000000 & 0.000000 & 0.000000 & 0.000000 \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+2014-12-31 23:30:00 & 2.538071 & 20.625889 & 1.737619 & 153.589316 & 670.087977 & 6864.864865 \\
+2014-12-31 23:45:00 & 1.269036 & 21.337127 & 1.737619 & 146.911519 & 646.627566 & 6540.540541 \\
+2015-01-01 00:00:00 & 2.538071 & 19.914651 & 1.737619 & 131.886477 & 673.020528 & 7135.135135 \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Dati delle prime e ultime righe del dataset}
+\label{tab:data_sample}
+\end{table}
+
+Innanzitutto sono stati trasformati i valori da \textit{kW} in \textit{kWh} dividendo i dati originali per 4.
+\\
+Per questioni computazionali è stato deciso di mantenere solamente 5 delle 370 colonne e la scelta è ricaduta sulle colonne da \textsc{MT\_228} a \textsc{MT\_232}.
+Inoltre i dati sono stati aggregati per frequenza oraria anziché ogni 15 minuti, rimanendo infine con 35.065 righe per colonna e 175.325 valori totali.
+
+\section{Esplorazione dei dati}
+
+Dopo aver preparato e strutturato il dataset, il passo successivo fondamentale consiste nell'esplorare approfonditamente le caratteristiche delle serie temporali selezionate. L'analisi esplorativa dei dati rappresenta una fase critica del processo di modellazione in quanto permette:
+\begin{itemize}
+    \item Comprendere la struttura e le dinamiche intrinseche delle serie
+    \item Identificare pattern ricorrenti, anomalie e caratteristiche distintive
+    \item Valutare le relazioni tra le diverse variabili
+    \item Aiutare a prendere decisioni successive di preprocessing e modellazione
+\end{itemize}
+
+Questa esplorazione si articola attraverso diversi livelli di analisi, partendo dalla visualizzazione generale delle serie per poi approfondire aspetti statistici specifici. L'obiettivo è acquisire una comprensione completa del comportamento dei dati prima di procedere con l'applicazione dei modelli predittivi\cite{box1970time,hamilton1994time,brockwell2002introduction}.
+
+\subsection{Visualizzazione}
+La prima fase dell'analisi esplorativa consiste nell'osservazione visiva delle serie temporali. Questo approccio permette di identificare immediatamente caratteristiche macroscopiche come trend generali, pattern stagionali, e potenziali anomalie o discontinuità nei dati.
+
+Il plot \ref{fig:plot_daily} mostra integralmente le cinque serie aggregate a dati giornalieri per vedere la forma generale.
+Dal grafico è possibile trarre diverse osservazioni:
+\begin{itemize}
+    \item \textbf{Patter ciclici}: Tutte le serie mostrano una ciclicità regolare con periodo settimanale, evidenziata dalle oscillazioni ripetitive
+    \item \textbf{Gerarchia di consumo}: MT\_252 (blu) e MT\_248 (arancione) si posizionano sui livelli superiori, mentre MT\_249, MT\_250 e MT\_251 oscillano su fasce inferiori
+    \item \textbf{Sincronizzazione}: Le serie seguono pattern temporali simili, suggerendo fattori comuni
+    \item \textbf{Variabilità proporzionale}: Le serie con consumi maggiori mostrano anche oscillazioni più ampie
+\end{itemize}
+
+Il secondo plot \ref{fig:plot_last_500}, invece, rappresenta un focus sugli ultimi 300 punti delle serie temporali, fornendo una visione più dettagliata del comportamento recente. Da questo dettaglio emerge chiaramente un pattern stagionale giornaliero caratterizzato da oscillazioni regolari con periodicità di 24 ore, tipiche dei profili di consumo energetico. Si conferma inoltre la regolarità e la stabilità dei pattern temporali, con tutte le serie che mantengono comportamenti ciclici coordinati e la gerarchia di consumo osservata nel grafico generale. La sincronizzazione tra le diverse serie risulta particolarmente evidente a questa scala temporale, suggerendo l'influenza di fattori comuni legati ai ritmi di attività giornalieri.
+
+\begin{figure}[!h]
+\centering
+\begin{subfigure}{0.67\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/plot_daily.png}
+    \caption{Plot delle serie con dati giornalieri}
+    \label{fig:plot_daily}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.67\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/plot_last_500.png}
+    \caption{Plot degli ultimi 300 punti}
+    \label{fig:plot_last_500}
+\end{subfigure}
+\caption{Plot delle serie temporali}
+\label{fig:relationship_analysis}
+\end{figure}
+
+
+\newpage
+\subsection{Statistiche descrittive}
+Dopo la visualizzazione delle serie temporali, è importante calcolare le \textbf{statistiche descrittive} per ottenere una comprensione numerica dei dati. Queste misure permettono di quantificare le caratteristiche osservate graficamente e di confrontare oggettivamente le diverse serie. Le statistiche calcolate forniscono informazioni utili sulla distribuzione dei valori, la presenza di outliers e le proprietà generali che influenzeranno le fasi successive di analisi e modellazione.
+
+\begin{table}[!h]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Serie & Media & Std\_Dev & Minimo & Massimo & È\_Normale & Outliers\_\% \\
+\midrule
+MT\_248 & 166.72 & 62.56 & 1.39 & 429.99 & False & 0.13 \\
+MT\_249 & 69.64 & 24.19 & 0.64 & 149.59 & False & 0.06 \\
+MT\_250 & 93.05 & 26.55 & 0.70 & 170.15 & False & 0.00 \\
+MT\_251 & 78.06 & 22.12 & 0.67 & 140.02 & False & 0.01 \\
+MT\_252 & 232.63 & 80.52 & 1.92 & 448.34 & False & 0.00 \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Statistiche descrittive delle serie temporali}
+\label{tab:statistics}
+\end{table}
+
+Analizzando i valori delle statistiche descrittive \ref{tab:statistics} è possibile confermare quantitativamente le osservazioni grafiche. La gerarchia visiva dei consumi trova riscontro nei valori medi: MT\_252 (232.63 kWh) e MT\_248 (166.72 kWh) emergono come maggiori consumatori, mentre le altre tre serie oscillano tra 69.64 e 93.05 kWh. La correlazione tra ampiezza delle oscillazioni grafiche e variabilità statistica è evidente: le serie con consumi maggiori presentano anche le deviazioni standard più elevate (MT\_252: 80.52; MT\_248: 62.56). La regolarità dei pattern ciclici osservati si riflette nella presenza trascurabile di outliers (massimo 0.13\%), mentre la non normalità di tutte le serie è coerente con la natura ciclica dei dati che non segue distribuzione gaussiana.
+
+\subsection{Test Statistici}
+
+\subsubsection{Test Stazionarità}
+
+La \textbf{stazionarietà} costituisce una proprietà essenziale delle serie temporali, in quanto implica che parametri come media, varianza e autocovarianza non varino nel tempo. Molti modelli di previsione richiedono questa condizione per essere validi, inoltre verificare la stazionarietà consente di valutare la stabilità del processo generativo ed evitare distorsioni legate a trend o variazioni strutturali.
+
+Per la verifica è stato impiegato il \textit{test di Dickey-Fuller aumentato (ADF)} \cite{ADF} \cite{ADF}, utilizzato per accertare la presenza di una radice unitaria nel processo stocastico sottostante. Le ipotesi statistiche del test sono definite come segue:
+
+\begin{itemize}
+    \item \textbf{Ipotesi nulla} $H_0$: la serie presenta una radice unitaria ed è pertanto non stazionaria ($\gamma = 0$);
+    \item \textbf{Ipotesi alternativa} $H_1$: la serie non presenta una radice unitaria ed è quindi stazionaria ($\gamma < 0$).
+\end{itemize}
+
+Il test produce una statistica che viene confrontata con valori critici tabulati ai livelli di significatività convenzionali (1\%, 5\% e 10\%). In alternativa, la decisione può essere basata sul \textit{p-value}, che rappresenta la probabilità di osservare una statistica test almeno altrettanto estrema sotto l’ipotesi nulla. In particolare:
+
+\begin{itemize}
+    \item se $p\text{-value} > \alpha$ (con $\alpha$ livello di significatività prefissato, tipicamente 0.05), non si dispone di evidenza statistica sufficiente per rifiutare $H_0$, e la serie viene considerata non stazionaria;
+    \item se $p\text{-value} \leq \alpha$, l’ipotesi nulla $H_0$ viene rifiutata a favore dell’ipotesi alternativa $H_1$, e la serie può essere considerata stazionaria.
+\end{itemize}
+
+\begin{table}[!h]
+\centering
+\begin{tabular}{lrcr}
+\toprule
+\multirow{2}{*}{Serie} & \multicolumn{3}{c}{Test ADF} \\
+\cmidrule(lr){2-4}
+& Statistica & P-value & Risultato \\
+\midrule
+MT\_248 & -5.3487 & 0.000004 & Stazionaria \\
+MT\_249 & -5.5256 & 0.000002 & Stazionaria \\
+MT\_250 & -8.5789 & 0.000000 & Stazionaria \\
+MT\_251 & -9.9072 & 0.000000 & Stazionaria \\
+MT\_252 & -6.9846 & 0.000000 & Stazionaria \\
+\bottomrule
+\end{tabular}
+\caption{Risultati del test di stazionarietà ADF}
+\label{tab:adf_results}
+\end{table}
+
+Dai valori nella tabella~\ref{tab:adf_results} emerge che tutte le serie temporali considerate risultano stazionarie. 
+In particolare, per ciascuna serie la statistica test assunta dal test ADF è significativamente inferiore ai valori critici, 
+e i corrispondenti p-value risultano prossimi a zero. 
+Pertanto, l’ipotesi nulla di non stazionarietà ($H_0$) viene sistematicamente rifiutata a favore dell’ipotesi alternativa ($H_1$), 
+confermando la presenza di stazionarietà in tutte le variabili analizzate.
+
+
+\newpage
+\subsubsection{Test di Trend}
+
+L’analisi del trend nelle serie temporali ha l’obiettivo di verificare la presenza di variazioni sistematiche di lungo periodo, che possono manifestarsi come andamenti crescenti o decrescenti nei dati. L’individuazione di un trend è cruciale per distinguere componenti strutturali persistenti dalle fluttuazioni cicliche o casuali, ed è spesso un passaggio preliminare necessario per valutare la stabilità del processo e per decidere se sia opportuno applicare tecniche di detrending prima della modellizzazione.  
+
+Per questa finalità sono stati adottati due approcci:  
+
+\begin{itemize}
+    \item \textbf{Test di Mann-Kendall (MK)} \cite{mann1945,kendall1975}: test statistico non parametrico ampiamente utilizzato per individuare la presenza di trend monotoni in una serie temporale. Le ipotesi statistiche del test sono:  
+    \begin{itemize}
+        \item $H_0$: assenza di trend significativo nella serie;  
+        \item $H_1$: presenza di un trend crescente o decrescente.  
+    \end{itemize}
+    Il test restituisce un coefficiente $\tau$, che indica la direzione del trend (positivo per trend crescente, negativo per trend decrescente), e un p-value che consente di valutarne la significatività statistica.  
+    \item \textbf{Regressione lineare}: approccio parametrico che stima la relazione tra la variabile temporale e i valori osservati della serie. In questo caso, l’ipotesi nulla assume che il coefficiente di pendenza (\textit{slope}) sia nullo, mentre l’ipotesi alternativa postula che la pendenza sia diversa da zero. La direzione del trend è data dal segno della pendenza, mentre la significatività è valutata tramite il p-value associato.  
+\end{itemize}
+
+\begin{table}[!h]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrcrcl}
+\toprule
+\multirow{2}{*}{Serie} & \multicolumn{2}{c}{Test Mann-Kendall} & \multicolumn{2}{c}{Regressione Lineare} & \multirow{2}{*}{Interpretazione Trend} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+& Tau & P-value & Slope & P-value & \\
+\midrule
+MT\_248 & -0.1966 & 0.000000 & -0.001731 & 0.000000 & Trend Decrescente \\
+MT\_249 & 0.0874 & 0.000000 & 0.000330 & 0.000000 & Trend Crescente \\
+MT\_250 & -0.0940 & 0.000000 & -0.000298 & 0.000000 & Trend Decrescente \\
+MT\_251 & -0.0931 & 0.000000 & -0.000245 & 0.000000 & Trend Decrescente \\
+MT\_252 & -0.1712 & 0.000000 & -0.001737 & 0.000000 & Trend Decrescente \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Analisi dei trend delle serie temporali}
+\label{tab:trend_analysis}
+\end{table}
+
+Dai risultati riportati nella tabella \ref{tab:trend_analysis} emerge che tutte le serie presentano un trend statisticamente significativo. 
+Tuttavia, l’entità dei coefficienti stimati risulta molto ridotta, indicando variazioni di lungo periodo quasi trascurabili rispetto ai pattern stagionali ricorrenti che caratterizzano i dati. 
+In particolare, tre serie (MT\_248, MT\_250 e MT\_251) mostrano deboli trend decrescenti, mentre la serie MT\_249 evidenzia un lieve trend crescente. 
+La serie MT\_252, pur caratterizzata da valori mediamente più elevati, presenta anch’essa una lieve tendenza al ribasso. 
+Nel complesso, i trend identificati hanno un impatto marginale e non modificano in modo sostanziale le dinamiche stagionali delle serie analizzate.
+
+\subsubsection{Test di Causalità e Granger}
+
+Nell’analisi delle serie temporali multivariate, un aspetto di rilievo è lo studio della causalità, intesa come la capacità di una variabile di fornire informazioni utili per spiegare o prevedere l’andamento di un’altra. Questo tipo di analisi non implica necessariamente una relazione causale nel senso stretto del termine, ma individua legami direzionali che possono rivelarsi fondamentali nella costruzione di modelli previsivi più accurati.
+
+Per valutare tali relazioni sono stati adottati due strumenti:
+
+\begin{itemize}
+    \item \textbf{Analisi di causalità}: consiste nella verifica della presenza di relazioni direzionali tra le variabili considerate, valutando se l’evoluzione temporale di una serie contribuisca a spiegare significativamente l’andamento futuro di un’altra. Questo approccio consente di ottenere una mappa preliminare delle possibili interdipendenze.
+    
+    \item \textbf{Test di Granger}\cite{hamilton1994time}: rappresenta il metodo statistico standard per testare la causalità nelle serie temporali. Il principio alla base è che, se l’inclusione dei valori passati di una variabile $X$ migliora significativamente la previsione di una variabile $Y$, allora $X$ si dice che causa $Y$ in senso di Granger. 
+    
+    Formalmente, le ipotesi statistiche del test sono:
+    \begin{itemize}
+        \item $H_0$: la variabile $X$ non causa $Y$ in senso di Granger;
+        \item $H_1$: la variabile $X$ causa $Y$ in senso di Granger.
+    \end{itemize}
+    
+    La decisione viene presa confrontando i modelli autoregressivi con e senza i ritardi della variabile esplicativa aggiuntiva. L’interpretazione si basa sul p-value: valori inferiori a una soglia prefissata (tipicamente 0.05) portano a rifiutare l’ipotesi nulla e a concludere per l’esistenza di un legame causale in senso di Granger.
+\end{itemize}
+
+\begin{figure}[!h]
+\centering
+\begin{subfigure}{0.45\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/correlation_heatmap.png}
+    \caption{Matrice di correlazione tra le serie temporali}
+    \label{fig:correlation_heatmap}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.45\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/heatmap_granger.png}
+    \caption{Matrice di causalità di Granger (riga causa colonna)}
+    \label{fig:granger_causality}
+\end{subfigure}
+\caption{Analisi delle relazioni tra le serie temporali}
+\label{fig:relationship_analysis}
+\end{figure}
+\newpage
+Dall’analisi della correlazione (Figura~\ref{fig:correlation_matrix}) emerge che le serie considerate presentano valori fortemente correlati tra loro, confermando una dinamica comune dei consumi. 
+La matrice di causalità di Granger (Figura~\ref{fig:granger_matrix}) risulta interamente popolata da valori unitari, indicando che ciascuna serie causa in senso di Granger tutte le altre. 
+Questo risultato evidenzia relazioni simmetriche e un’elevata interdipendenza tra le variabili, riflettendo la natura condivisa del fenomeno analizzato.
+
+\section{Preprocessing}
+
+L’analisi esplorativa ha evidenziato che le serie considerate, pur mostrando pattern ciclici e una forte correlazione reciproca, risultano stazionarie e caratterizzate da trend di lungo periodo molto deboli. Le statistiche descrittive hanno messo in luce differenze significative tra i livelli medi e le deviazioni standard delle diverse variabili, con alcune serie dominate da valori mediamente molto più alti rispetto ad altre.
+
+Alla luce di questi risultati, si è scelto di applicare unicamente una \textbf{Normalizzazione dei dati}, con l’obiettivo di ricondurre tutte le variabili alla stessa scala ed evitare che quelle con valori numericamente maggiori influenzassero in modo sproporzionato i modelli di forecasting.
+
+Non sono stati applicati altri tipi di preprocessing per due motivi principali:
+
+\begin{itemize}
+    \item Non era necessaria la \textbf{differenziazione}: i test di stazionarietà (ADF) hanno confermato che tutte le serie sono già stazionarie.
+    \item Non erano richieste \textbf{trasformazioni logaritmiche} o di \textbf{detrending}: i valori sono sempre positivi, non presentano varianze esplosive e i trend risultano trascurabili rispetto ai pattern stagionali ricorrenti.
+\end{itemize}
+
+In questo modo si è adottata la strategia di preprocessing minima ma sufficiente a garantire dati bilanciati e comparabili, preservando al contempo le dinamiche temporali originarie.
+
+\newpage
+

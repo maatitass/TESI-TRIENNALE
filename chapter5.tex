@@ -1,0 +1,184 @@
+\chapter{Confronto modellli}
+
+La validazione empirica costituisce il banco di prova attraverso cui verificare l'efficacia delle diverse metodologie modellistiche nel contesto applicativo specifico. L'analisi comparativa delle performance predittive coinvolge tre approcci selezionati: Vector Autoregression (VAR), Temporal Fusion Transformer (TFT) e Long Short-Term Memory (LSTM).
+
+La metodologia sperimentale adottata segue un protocollo rigoroso di validazione out-of-sample, garantendo che la valutazione delle performance avvenga su osservazioni mai utilizzate durante la fase di addestramento. Per ciascun modello sono stati configurati gli iperparametri in modo coerente con le caratteristiche strutturali identificate nell'analisi esplorativa, mantenendo condizioni sperimentali comparabili: lookback window di 168 ore e orizzonte di previsione di 24 ore.
+
+Le performance vengono quantificate attraverso metriche standard consolidate nella letteratura di time series forecasting: Mean Absolute Error (MAE), Root Mean Square Error (RMSE) e Mean Absolute Percentage Error (MAPE).
+
+Per ciascun modello vengono descritte le scelte implementative, la configurazione degli iperparametri, il processo di addestramento e i risultati ottenuti.
+
+\newpage
+\section{VAR}
+\subsection{Addestramento}
+Per l’addestramento del modello VAR è stato utilizzato il dataset normalizzato, suddiviso in \textit{training set} e \textit{test set} con una proporzione 85/15.  
+
+La determinazione dell’ordine di ritardo (\textit{lag order}) è stata condotta mediante i criteri informativi \textbf{Akaike Information Criterion (AIC)} \cite{akaike1974} e \textbf{Bayesian Information Criterion (BIC)} \cite{schwarz1978}, con una ricerca limitata a un massimo di 168 lag (equivalente a una settimana di osservazioni orarie).  
+
+Il criterio AIC ha teso a privilegiare ordini di lag più elevati, mentre il BIC ha fornito un’indicazione più parsimoniosa. In base al BIC è stato selezionato un ordine pari a \(\mathbf{p=50}\). Il modello VAR è stato quindi stimato con \(p=50\). Le metriche \textit{in-sample} (non riportate qui per brevità) sono state utilizzate come verifica preliminare della bontà di adattamento sul training, mentre la valutazione principale è stata condotta \textit{out-of-sample} come descritto di seguito.  
+
+\subsection{Forecast}
+Successivamente, il modello VAR è stato utilizzato per generare le previsioni sul set di test. L’orizzonte di previsione è stato fissato a 24 step futuri (pari a 24 osservazioni orarie).  
+
+Come strategia di forecasting è stata adottata la tecnica della \textbf{rolling window}. In questo approccio, il modello produce una previsione a 24 step in avanti, dopodiché i valori reali osservati vengono incorporati nella serie storica; quindi il modello viene riaddestrato con i dati aggiornati prima di effettuare la previsione del blocco successivo di 24 step. Questo schema consente di mantenere il modello costantemente aggiornato con le informazioni più recenti, riducendo il rischio di deriva su orizzonti multi-step.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Colonna & MAE & RMSE & MAPE (\%) \\
+\midrule
+MT\_248 & 7.15 & 10.91 & 5.18 \\
+MT\_249 & 4.84 &  7.23 & 6.64 \\
+MT\_250 & 3.96 &  5.84 & 4.81 \\
+MT\_251 & 3.84 &  5.82 & 5.60 \\
+MT\_252 & 10.80 & 17.27 & 5.72 \\
+\bottomrule
+\end{tabular}
+\caption{Metriche VAR Multi-Step (24h forecast) — Dati originali, modello VAR(\(p=50\))}
+\label{tab:var_multistep_p50}
+\end{table}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.7\textwidth]{images/var_forecast_plot.png}
+\caption{Plot dei fitted/forecast del VAR}
+\label{fig:var_forecast_plot}
+\end{figure}
+
+\newpage
+
+Dal punto di vista qualitativo, il modello riproduce in modo accurato la componente stagionale dominante e mostra un comportamento coerente nelle fasi stazionarie. In presenza di shock o cambi di regime, si osserva il consueto effetto di \textbf{carry-over} tipico del forecasting iterativo: a seguito di variazioni di livello, sono necessarie più nuove osservazioni reali per riassorbire l’inerzia indotta dalla lunghezza del ritardo (\(p=50\)) e dalle interdipendenze tra le serie. Tale dinamica può accentuare gli scarti nelle transizioni, con impatto maggiore sulle metriche sensibili ai picchi. Nel complesso, i risultati numerici della Tabella~\ref{tab:var_multistep_p50} confermano una buona aderenza ai pattern regolari e prestazioni solide su orizzonti multi-step.
+
+
+\section{TFT}
+
+\subsection{Addestramento}
+
+L'addestramento del modello \textbf{Temporal Fusion Transformer} è stato condotto suddividendo il dataset in tre insiemi distinti: 70\% per il training set, 15\% per la validation set e 15\% per il test set. Le sequenze di input sono state configurate con 168 osservazioni, corrispondenti a una settimana di dati orari, mentre l'orizzonte di previsione è stato fissato a 24 ore. Questa configurazione temporale estesa consente di catturare efficacemente sia le dinamiche a breve termine che la periodicità settimanale caratteristica del consumo energetico.
+
+Per l'ottimizzazione è stata adottata la funzione di loss \textbf{MAE}, scelta per la sua maggiore robustezza rispetto ai valori anomali, combinata con l'ottimizzatore \textbf{Adam} e un \textit{learning rate} iniziale di 0.001. Questa configurazione garantisce un equilibrio ottimale tra velocità di convergenza e stabilità numerica. Per migliorare la capacità di generalizzazione del modello sono stati implementati meccanismi di \textit{early stopping} e riduzione adattiva del learning rate, efficaci nel prevenire fenomeni di \textit{overfitting}.
+
+Dal punto di vista architetturale, è stato definito uno spazio latente a 32 dimensioni, dimensione sufficiente per rappresentare adeguatamente le complesse relazioni temporali senza introdurre un eccessivo carico computazionale. L'utilizzo di due teste di attenzione multi-head permette di modellare simultaneamente dipendenze temporali diversificate, ottimizzando il rapporto tra capacità espressiva e costo computazionale. La dimensione del \textit{batch} è stata impostata a 128 per massimizzare l'efficienza della parallelizzazione mantenendo la stabilità negli aggiornamenti dei parametri. L'intero processo di addestramento ha richiesto complessivamente 26 minuti.
+\begin{table}[htbp]
+\centering
+\begin{tabular}{ll|ll}
+\toprule
+Parametro & Valore & Parametro & Valore \\
+\midrule
+Lookback Window (k) & 168 & Output Size & 1 \\
+Max Encoder Length & 168 & Max Epochs & 30 \\
+Max Prediction Length & 24 & Early Stopping Patience & 7 \\
+Batch Size & 128 & Reduce LR Patience & 3 \\
+Learning Rate & 0.001 & Min Learning Rate & 1e-6 \\
+Max Gradient Norm & 0.01 & Loss Function & MAE \\
+Hidden Size & 32 & Optimizer & Adam \\
+Attention Head Size & 2 & Hidden Continuous Size & 32 \\
+
+\bottomrule
+\end{tabular}
+\caption{Parametri principali del modello Temporal Fusion Transformer}
+\label{tab:tft_parameters}
+\end{table}
+
+\newpage
+\subsection{Forecast}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Sensore & MAE & RMSE & MAPE (\%) \\
+\midrule
+0 & 8.44 & 14.85 & 5.52 \\
+1 & 5.94 & 9.31 & 8.01 \\
+2 & 4.97 & 8.66 & 5.71 \\
+3 & 4.92 & 8.12 & 7.30 \\
+4 & 18.96 & 30.14 & 9.65 \\
+\bottomrule
+\end{tabular}
+\caption{Metriche complessive per sensore}
+\label{tab:metriche_tft}
+\end{table}
+
+\FloatBarrier
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.7\textwidth]{images/tft_prediction_plot.png}
+\caption{Plot prediction tft}
+\label{fig:tft_prediction_plot.png}
+\end{figure}
+
+La previsione con TFT mostra una buona aderenza ai profili giornalieri dei cinque sensori: le previsioni \ref{fig:tft_prediction_plot.png} seguono con coerenza l’alternanza picchi–valli, con scarti che aumentano solo in corrispondenza di transizioni rapide o cadute improvvise. Le metriche di errore \ref{tab:metriche_tft} confermano un quadro complessivamente solido (MAPE nell’intervallo ~5–10\% e RMSE > MAE, indice di alcuni errori concentrati nei picchi). Le differenze tra sensori sono verosimilmente attribuibili alla diversa variabilità intrinseca e all’ampiezza di scala: dove la dinamica è più rumorosa o i picchi sono più stretti, compaiono sottostime o sovrastime locali. Il \textit{lookback} esteso a 168 ore consente di catturare efficacemente la stagionalità settimanale, mentre l’attenzione del modello favorisce l’allineamento ai pattern dominanti; residuano tuttavia piccoli scarti nei cambi di regime e verso la fine dell’orizzonte, dove la previsione multi-step tende a smussare le variazioni più brusche.
+
+\section{LSTM}
+
+\subsection{Training}
+L’addestramento della LSTM è stato configurato in maniera analoga a quello del TFT, al fine di garantire condizioni sperimentali comparabili. Sono stati quindi mantenuti lookback = 168 e orizzonte = 24, parametri che permettono di catturare sia le stagionalità giornaliere sia quelle settimanali. Anche la scelta dell’ottimizzatore Adam con learning rate = 0.001 è stata preservata.
+
+Alcuni parametri sono stati invece adattati alle peculiarità delle reti ricorrenti. La dimensione dello stato nascosto è stata fissata a 128 unità con 2 layer, al fine di dotare il modello di una maggiore capacità espressiva necessaria a modellare dipendenze temporali di medio-lungo periodo, in assenza dei meccanismi di attenzione propri del TFT. Per ridurre il rischio di overfitting è stato applicato un dropout = 0.2. Il batch size è stato ridotto a 64, soluzione che consente di migliorare la stabilità dei gradienti lungo sequenze estese.
+
+La funzione di perdita utilizzata è l’MSE, preferita rispetto a MAE poiché, in presenza di dati normalizzati e privi di outlier marcati, fornisce un segnale di gradiente più regolare e adeguato alla dinamica di ottimizzazione delle RNN. Per il controllo della stabilità numerica è stato adottato un gradient clipping = 1.0, sufficiente a limitare il fenomeno degli exploding gradients senza compromettere la capacità di apprendimento. Il criterio di early stopping è stato reso più permissivo (patience = 15, max epochs = 100) per tenere conto della convergenza più lenta tipica delle reti ricorrenti rispetto ai Transformer.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{ll|ll}
+\toprule
+Parametro & Valore & Parametro & Valore \\
+\midrule
+Lookback Window & 168 & Horizon & 24 \\
+Input Size & 5 & Hidden Size & 128 \\
+Num Layers & 2 & Output Size & 5 \\
+Batch Size & 64 & Learning Rate & 0.001 \\
+Max Gradient Norm & 1.0 & Dropout Rate & 0.2 \\
+Max Epochs & 100 & Early Stopping Patience & 15 \\
+LR Scheduler Patience & 5 & LR Reduction Factor & 0.5 \\
+Loss Function & MSE & Optimizer & Adam \\
+\bottomrule
+\end{tabular}
+\caption{Parametri principali del modello \textit{LSTM}}
+\label{tab:lstm_parameters}
+\end{table}
+
+\newpage
+\subsection{Forecast}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Modello & MAE & RMSE & MAPE (\%) \\
+\midrule
+MT\_248 & 10.75 & 16.53 & 7.32 \\
+MT\_249 & 7.84 & 11.47 & 11.30 \\
+MT\_250 & 6.45 & 9.92 & 7.34 \\
+MT\_251 & 6.37 & 8.61 & 9.20 \\
+MT\_252 & 16.83 & 23.04 & 9.93 \\
+\bottomrule
+\end{tabular}
+\caption{Metriche LSTM (24h forecast)}
+\label{tab:lstm_metrics}
+\end{table}
+
+\FloatBarrier
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.7\textwidth]{images/lstm_prediction_plot.png}
+\caption{Plot forecast LSTM}
+\label{fig:lstm_prediction_plot}
+\end{figure}
+
+I forecast di LSTM mostrano un’aderenza complessivamente buona ai profili giornalieri: la traiettoria predetta replica le componenti cicliche intra-giorno, mentre si osservano smussamento e lieve ritardo in prossimità dei picchi e un incremento dell’errore verso la coda dell’orizzonte, con residui concentrati nei cambi di regime.
+Le metriche confermano questo quadro: MAE stabile su gran parte dell’orizzonte, RMSE più elevato a testimoniare errori amplificati sui picchi, e MAPE in fascia contenuta, con variazioni moderate tra le serie. Nel complesso, gli indicatori descrivono prestazioni affidabili nei segmenti regolari e una sensibilità prevedibilmente maggiore alle discontinuità.
+
+
+
+
+
+
+
+
+
+
+
+

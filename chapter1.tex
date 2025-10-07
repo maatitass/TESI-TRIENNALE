@@ -1,0 +1,125 @@
+\chapter{Introduzione}
+
+Viviamo in un mondo in cui molte informazioni vengono registrate nel tempo: dai dati finanziari ai segnali biologici, dai consumi energetici al traffico di rete. Una \textbf{serie temporale} è una sequenza di osservazioni raccolte a intervalli temporali regolari. Analizzare questo tipo di dati è fondamentale per comprendere l'evoluzione di fenomeni dinamici \cite{box1970time,hyndman2018forecasting} e prendere decisioni informate.
+Questa costante raccolta di dati temporali ha trasformato radicalmente il modo in cui comprendiamo e interagiamo con il mondo che ci circonda. Le serie temporali rappresentano il linguaggio naturale dei sistemi dinamici, permettendoci di catturare non solo lo stato attuale di un fenomeno, ma anche la sua evoluzione, i suoi pattern ricorrenti e le sue tendenze future.
+L'importanza di questi dati si estende ben oltre la semplice registrazione: essi costituiscono la base per modelli predittivi che guidano decisioni critiche in tempo reale. Nei sistemi energetici, l'analisi dei consumi storici permette di ottimizzare la produzione e ridurre gli sprechi, mentre in ambito finanziario, l'analisi delle serie temporali dei prezzi consente di identificare cicli di mercato e gestire il rischio. La capacità di estrarre conoscenza da questi flussi continui di informazioni temporali è diventata un fattore competitivo determinante, abilitando innovazioni che spaziano dall'IoT alla medicina personalizzata.
+
+\vspace{10pt}
+
+\section{Componenti principali}
+
+Quando si analizza una serie temporale, è essenziale comprendere le componenti che ne determinano il comportamento nel tempo.
+
+Ogni serie può essere scomposta in elementi distinti che, insieme, spiegano la variabilità osservata nei dati:\cite{chatfield2003analysis,box1970time}.
+
+\begin{itemize}
+    \item Il \textbf{trend} rappresenta il movimento direzionale a lungo termine dei dati, catturando la tendenza generale della serie a crescere, decrescere o rimanere stabile nel tempo. Questa componente rivela la direzione fondamentale del fenomeno osservato, prescindendo dalle fluttuazioni di breve periodo. Il trend può manifestarsi in forme diverse: lineare quando il tasso di cambiamento è costante, oppure non lineare quando presenta accelerazioni, decelerazioni o cambi di direzione.
+    \item La \textbf{stagionalità} identifica le fluttuazioni periodiche che si ripetono a intervalli temporali regolari e prevedibili; questi patter ciclici sono tipicamente legati a fattori naturali, sociali o economici ricorrenti. La stagionalità è caratterizzata da una periodicità fissa e riconoscibile, che può essere annuale, mensile, settimanale o anche giornaliera, a seconda del fenomeno analizzato.
+    \item La \textbf{ciclicità} descrive fluttuazioni di lungo periodo che non seguono intervalli temporali fissi come nella stagionalità. Questi cicli hanno durata variabile e sono spesso legati a dinamiche più complesse. A differenza della stagionalità, la ciclicità è meno prevedibile e richiede analisi più sofisticate per essere identificata.
+    \item L'\textbf{irregolarità} o rumore comprende tutte le fluttuazioni casuali e imprevedibili che non possono essere spiegate dalle altre componenti. Questa variabilità può derivare da eventi imprevisti, errori di misurazione, fattori esterni non controllabili o semplicemente dalla natura stocastica del fenomeno osservato. Il rumore rappresenta la componente più difficile da modellare, ma la sua comprensione è cruciale per distinguere i segnali significativi dalle variazioni puramente casuali e per valutare l'affidabilità delle previsioni.
+\end{itemize}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/serie_temporali_componenti.png}
+    \caption{Esempi delle componenti di una serie temporale: trend, stazionarietà, ciclicità e irregolarità.}
+    \label{fig:serie_temporali_componenti}
+\end{figure}
+
+\newpage
+\section{Stazionarietà delle serie temporali}
+
+Quando si analizzano le serie temporali, è fondamentale distinguere tra due tipologie fondamentali: serie temporali stazionarie e non-stazionarie. Questa distinzione è cruciale perché determina quali tecniche di analisi e modellazione possono essere applicate efficacemente.
+
+\subsection{Definizione di stazionarietà}
+
+Un processo stazionario è caratterizzato da una distribuzione di probabilità congiunta che rimane invariata quando viene traslata nel tempo \cite{hamilton1994time,brockwell2002introduction}. In termini più semplici, significa che le proprietà statistiche fondamentali della serie non cambiano nel corso del tempo. 
+
+Una serie temporale è, quindi, definita stazionaria quando i suoi parametri statistici principali - media, varianza e covarianza - rimangono costanti indipendentemente dal momento in cui vengono osservati.
+
+\subsection{Tipi di stazionarietà}
+
+Esistono diversi livelli di stazionarietà. La \textbf{stazionarietà forte} (o stricta) richiede che l'intera distribuzione di probabilità rimanga invariata nel tempo. La \textbf{stazionarietà debole} (o del secondo ordine), più comunemente utilizzata in pratica, richiede solo che:
+\begin{itemize}
+   \item La media sia costante nel tempo
+   \item La varianza sia costante nel tempo  
+   \item La covarianza tra due periodi dipenda solo dalla distanza temporale tra essi, non dal momento specifico
+\end{itemize}
+
+\begin{figure}[h]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/stationary.png}
+        \caption*{(a) Serie stazionaria}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/non-stationary.png}
+        \caption*{(b) Serie non stazionaria}
+    \end{minipage}
+    \caption{Confronto tra una serie stazionaria e una non stazionaria}
+    \label{fig:stationarity}
+\end{figure}
+\section{Autocorrelazione}
+
+L'autocorrelazione è un concetto fondamentale nell'analisi delle serie temporali. Essa rappresenta una misura statistica che valuta il grado di relazione lineare tra i valori assunti dalla stessa variabile in differenti momenti temporali \cite{hamilton1994time,brockwell2002introduction}. In altri termini, permette di quantificare quanto i valori osservati in passato influenzino o siano simili ai valori futuri della stessa serie.
+
+Più precisamente, l'autocorrelazione misura il grado di somiglianza tra una serie temporale e una sua versione ritardata di $k$ periodi. Questo concetto è strettamente legato alla nozione di dipendenza temporale: se una serie presenta una forte autocorrelazione per certi ritardi, significa che i valori passati contengono informazioni utili per prevedere i valori futuri.
+
+È importante osservare che l'autocorrelazione è simile al calcolo della correlazione tra due variabili diverse, con la differenza che, nell'autocorrelazione, si analizzano due versioni diverse ($X_t$ e $X_{t-k}$) della stessa serie temporale. Qui, $t$ rappresenta il tempo corrente e $k$ il ritardo (\emph{lag}), ovvero il numero di intervalli temporali che separano le osservazioni che si intendono confrontare.
+
+\subsection{Definizione}
+
+Dal punto di vista matematico, il coefficiente di autocorrelazione viene solitamente indicato con il simbolo $\rho$ (rho) e viene espresso come $\rho(k)$, dove $k$ rappresenta il ritardo temporale.
+
+Per un dataset di serie temporali, l'autocorrelazione al ritardo $k$ ($\rho(k)$) si calcola confrontando i valori della variabile al tempo $t$ con i valori al tempo $t-k$. La formula generale è la seguente:
+\begin{equation}
+\rho(k) = \frac{\mathrm{Cov}(X_t, X_{t-k})}{\sigma(X_t)\cdot\sigma(X_{t-k})}
+\end{equation}
+Dove:
+\begin{itemize}
+    \item $\mathrm{Cov}(X_t, X_{t-k})$ rappresenta la covarianza tra i valori della serie temporale al tempo $t$ e quelli al tempo $t-k$,
+    \item $\sigma(X_t)$ è la deviazione standard dei valori al tempo $t$,
+    \item $\sigma(X_{t-k})$ è la deviazione standard dei valori ritardati di $k$ periodi,
+    \item $X_t$ indica la variabile osservata al tempo $t$.
+\end{itemize}
+
+Il valore di $\rho(k)$ può variare tra $-1$ e $1$, dove:
+\begin{itemize}
+    \item $\rho(k) \approx 1$: forte correlazione positiva; i valori della serie sono molto simili quando distanziati di $k$ periodi;
+    \item $\rho(k) \approx -1$: forte correlazione negativa; i valori della serie mostrano tendenze opposte tra $t$ e $t-k$;
+    \item $\rho(k) \approx 0$: assenza di correlazione; i valori della serie sono indipendenti tra loro a distanza di $k$ periodi.
+\end{itemize}
+\section{Serie univariate e multivariate}
+Nell'analisi delle serie temporali, una distinzione fondamentale riguarda il numero di variabili considerate simultaneamente.
+\subsection{Serie temporali univariate}
+Le \textbf{serie temporali univariate} analizzano una singola variabile nel tempo. Si concentrano sull'evoluzione di un fenomeno specifico utilizzando esclusivamente la sua storia temporale.
+Esempi tipici:
+\begin{itemize}
+\item Temperatura giornaliera di una stazione meteorologica
+\item Prezzo di chiusura di un'azione
+\item Consumo energetico mensile di un edificio
+\item Vendite trimestrali di un prodotto
+\end{itemize}
+L'analisi univariata presuppone che i valori passati della variabile contengano informazioni sufficienti per comprenderne il comportamento e identificare pattern temporali come trend, stagionalità e ciclicità.
+
+\subsection{Serie temporali multivariate}
+Le \textbf{serie temporali multivariate} analizzano più variabili simultaneamente nel tempo. Ogni osservazione è rappresentata da un vettore di valori, dove ogni componente corrisponde a una diversa variabile \cite{lutkepohl2005new}.
+
+Nell'analisi multivariata è fondamentale distinguere tra:
+\begin{itemize}
+\item \textbf{Variabili endogene}: variabili determinate internamente al sistema e spiegate dal modello stesso. I loro valori dipendono dalle altre variabili del sistema e dalla loro storia temporale
+\item \textbf{Variabili esogene}: variabili determinate esternamente al sistema, considerate come input o fattori esterni che influenzano le variabili endogene ma non sono da esse influenzate
+\end{itemize}
+
+Le serie multivariate permettono di:
+\begin{itemize}
+\item Identificare relazioni e dipendenze tra variabili endogene ed esogene
+\item Catturare effetti di propagazione e \textit{feedback} tra diverse componenti del sistema
+\item Analizzare dinamiche complesse che coinvolgono molteplici fattori interdipendenti
+\item Incorporare informazioni esterne attraverso variabili esogene per migliorare la capacità predittiva
+\end{itemize}
+
+
+

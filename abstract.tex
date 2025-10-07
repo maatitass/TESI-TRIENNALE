@@ -1,0 +1,9 @@
+\begin{abstract}
+Questa tesi analizza e confronta modelli statistici e di deep learning per la previsione multi-orizzonte di serie storiche multivariate. Lo studio prende in esame Vector Autoregression (VAR), Temporal Fusion Transformer (TFT) e Long Short-Term Memory (LSTM), applicati a un dataset di consumo energetico orario relativo a cinque clienti elettrici nel periodo 2011–2014.
+
+L’analisi esplorativa ha evidenziato serie stazionarie, caratterizzate da pattern ciclici giornalieri e settimanali, forti correlazioni inter-serie e relazioni causali bidirezionali. I modelli sono stati valutati mediante rolling window forecasting con orizzonte di 24 ore e metriche MAE, RMSE e MAPE.
+
+I risultati mostrano una chiara superiorità del modello VAR rispetto alle architetture neurali, con riduzioni dell’errore significative su tutte le metriche considerate. In particolare, il VAR(50) si dimostra efficace nel catturare le interdipendenze temporali, garantendo prestazioni stabili e interpretabili. Al contrario, LSTM e TFT risultano meno competitivi, penalizzati dall’elevata complessità rispetto alla struttura lineare dei dati analizzati.
+
+La ricerca conferma che la scelta del modello deve essere guidata dalle caratteristiche intrinseche delle serie temporali: in presenza di pattern stazionari e relazioni lineari, modelli statistici opportunamente calibrati possono superare architetture di deep learning, offrendo al contempo maggiore efficienza computazionale e interpretabilità. Questi risultati forniscono indicazioni metodologiche utili per una selezione consapevole degli approcci di forecasting multivariato.
+\end{abstract}

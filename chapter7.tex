@@ -1,0 +1,126 @@
+\chapter{Conclusioni}
+
+\section{Sintesi dei Risultati}
+
+L'analisi comparativa condotta ha evidenziato una dominanza sistematica del modello Vector Autoregression (VAR) rispetto alle architetture deep learning Temporal Fusion Transformer (TFT) e Long Short-Term Memory (LSTM). Il VAR ha conseguito performance superiori su tutti i sensori analizzati, con miglioramenti del 11--57\% nel MAE e del 31--70\% nell'RMSE rispetto ai modelli neurali, mantenendo inoltre una maggiore stabilità predittiva lungo l'orizzonte temporale.
+
+\section{Implicazioni Teoriche e Metodologiche}
+
+I risultati evidenziano un principio fondamentale nella selezione dei modelli per il time series forecasting: \textbf{la complessità architetturale deve essere commisurata alla complessità intrinseca del problema}. Nel caso di serie temporali stazionarie con pattern prevalentemente lineari e forti correlazioni cross-series, modelli statistici appropriatamente dimensionati possono superare architetture deep learning significativamente più sofisticate.
+
+L'analisi esplorativa preliminare si è rivelata cruciale per comprendere questo risultato. Le serie analizzate presentavano caratteristiche specifiche che rendevano il VAR naturalmente adatto:
+
+\begin{itemize}
+    \item Stazionarietà confermata dal test Augmented Dickey-Fuller
+    \item Forte correlazione reciproca tra le serie
+    \item Causalità di Granger diffusa e bidirezionale
+    \item Trend di lungo periodo trascurabili
+    \item Pattern ciclici marcati e regolari
+\end{itemize}
+
+Queste proprietà hanno permesso al VAR di sfruttare efficacemente la modellazione esplicita delle interdipendenze attraverso la matrice dei coefficienti autoregressivi, con un ordine di ritardo appropriato (50 lag) per catturare le periodicità rilevanti senza sovra-parametrizzazione.
+
+Al contrario, le architetture deep learning hanno mostrato limitazioni specifiche in questo contesto:
+
+\textbf{TFT}: nonostante i meccanismi avanzati di attenzione multi-head e la capacità teorica di modellare dipendenze complesse, la complessità architetturale è risultata eccessiva. Il lookback esteso (168 ore) e i meccanismi di selezione adattiva, pur potenti in contesti con pattern non lineari o irregolari, hanno introdotto rumore nell'apprendimento quando applicati a serie con dinamiche prevalentemente lineari.
+
+\textbf{LSTM}: l'architettura ricorrente, ottimizzata per catturare dipendenze temporali lunghe in sequenze complesse, è risultata sovradimensionata per pattern ciclici regolari e prevedibili. L'implementazione univariata adottata non ha inoltre sfruttato le forti correlazioni cross-series identificate nell'analisi esplorativa, limitando ulteriormente le performance.
+
+Questi risultati confutano l'assunzione implicita, talvolta presente nella letteratura recente, che maggiore complessità algoritmica si traduca automaticamente in performance superiori. La ricerca dimostra invece che una modellazione statistica rigorosa, quando appropriatamente applicata a dati con caratteristiche strutturali adeguate, può competere efficacemente e superare approcci più complessi.
+
+Dal punto di vista metodologico, emerge la necessità di un approccio pragmatico alla selezione dei modelli, che privilegi:
+
+\begin{enumerate}
+    \item \textbf{Analisi diagnostica preliminare}: test di stazionarietà, identificazione di trend e stagionalità, valutazione delle correlazioni
+    \item \textbf{Allineamento modello-dati}: selezione dell'architettura in base alle caratteristiche strutturali identificate
+    \item \textbf{Valutazione critica della complessità}: bilanciamento tra capacità espressiva e rischio di overfitting
+    \item \textbf{Interpretabilità}: preferenza per modelli trasparenti quando le performance sono comparabili
+\end{enumerate}
+
+\section{Raccomandazioni Operative}
+
+Sulla base delle evidenze sperimentali, si propongono le seguenti linee guida operative per la selezione del modello appropriato in contesti di forecasting multi-orizzonte.
+
+\subsection{Trade-off Computazionali}
+
+Dal punto di vista computazionale, il VAR presenta vantaggi significativi che ne rafforzano l'attrattività:
+
+\begin{itemize}
+    \item \textbf{Tempo di addestramento ridotto}: ordine di minuti contro decine di minuti per i modelli deep learning
+    \item \textbf{Interpretabilità diretta}: i coefficienti autoregressivi forniscono comprensione immediata delle relazioni modellate
+    \item \textbf{Stabilità numerica}: convergenza garantita attraverso metodi di stima consolidati (OLS, Maximum Likelihood)
+    \item \textbf{Scalabilità efficiente}: gestione ottimale di dataset di dimensioni moderate senza necessità di GPU
+    \item \textbf{Deployment semplificato}: requisiti infrastrutturali minimi e latenza predittiva trascurabile
+\end{itemize}
+
+I modelli deep learning, al contrario, richiedono risorse computazionali significative (GPU), tuning complesso degli iperparametri, expertise specializzata e presentano maggiore opacità nell'interpretazione delle decisioni.
+
+\subsection{Criteri di Selezione del Modello}
+
+Le evidenze sperimentali supportano il seguente albero decisionale:
+
+\textbf{Utilizzare VAR come prima scelta quando:}
+\begin{itemize}
+    \item Le serie temporali sono stazionarie o facilmente stazionarizzabili
+    \item Esistono forti correlazioni cross-series e causalità di Granger
+    \item I pattern sono prevalentemente lineari e ciclici regolari
+    \item Il dataset ha dimensioni moderate (migliaia--decine di migliaia di osservazioni)
+    \item L'interpretabilità del modello è un requisito critico
+    \item Le risorse computazionali sono limitate
+\end{itemize}
+
+\textbf{Considerare TFT quando:}
+\begin{itemize}
+    \item Le serie presentano non-linearità complesse e pattern irregolari
+    \item È necessaria la modellazione esplicita dell'incertezza (previsioni quantile)
+    \item Il dataset è sufficientemente grande (centinaia di migliaia di osservazioni)
+    \item Sono disponibili variabili esogene eterogenee (statiche, note future, osservate)
+    \item Sono disponibili risorse computazionali adeguate (GPU)
+\end{itemize}
+
+\textbf{Considerare LSTM quando:}
+\begin{itemize}
+    \item Le dipendenze temporali sono estremamente lunghe e irregolari
+    \item La struttura sequenziale intrinseca richiede memoria contestuale
+    \item Il problema è univariato o le correlazioni cross-series sono deboli
+    \item Sono disponibili grandi quantità di dati per l'addestramento
+\end{itemize}
+
+\subsection{Strategia di Validazione}
+
+Si raccomanda un approccio incrementale:
+
+\begin{enumerate}
+    \item \textbf{Baseline statistica}: iniziare sempre con modelli ARIMA/VAR appropriatamente dimensionati
+    \item \textbf{Benchmark deep learning}: valutare se architetture neurali offrono miglioramenti significativi
+    \item \textbf{Analisi costi-benefici}: confrontare il guadagno predittivo con l'incremento di complessità
+    \item \textbf{Deployment pragmatico}: privilegiare la soluzione più semplice che soddisfi i requisiti
+\end{enumerate}
+
+\section{Limitazioni dello Studio}
+
+Pur fornendo evidenze robuste nel contesto analizzato, questa ricerca presenta alcune limitazioni che ne circoscrivono la generalizzabilità:
+
+\textbf{Dataset e dominio applicativo}: l'analisi si è concentrata su un singolo dataset di consumo energetico con caratteristiche specifiche (stazionarietà, linearità, pattern ciclici regolari). I risultati potrebbero non generalizzare a domini con dinamiche radicalmente diverse, come mercati finanziari ad alta volatilità o fenomeni meteorologici estremi.
+
+\textbf{Orizzonte temporale}: l'orizzonte di previsione è stato limitato a 24 ore. Comportamenti differenti potrebbero emergere su orizzonti significativamente più lunghi (settimane, mesi), dove l'accumulo di errore nei modelli autoregressivi potrebbe diventare più critico.
+
+\textbf{Configurazione dei modelli}: pur avendo condotto un tuning ragionato degli iperparametri, non è stata esplorata esaustivamente l'intera superficie dello spazio parametrico per i modelli deep learning. Varianti architetturali alternative (LSTM multivariate, encoder-decoder, attention mechanisms diversi) potrebbero offrire performance differenti.
+
+\textbf{Metriche di valutazione}: il focus su metriche puntuali (MAE, RMSE, MAPE) non cattura aspetti qualitativi come la calibrazione dell'incertezza o la capacità di identificare eventi rari, che potrebbero essere rilevanti in alcuni contesti applicativi.
+
+\textbf{Approcci ibridi}: non sono stati considerati modelli ensemble o architetture ibride che potrebbero combinare i punti di forza degli approcci statistici e neurali, potenzialmente offrendo un compromesso ottimale.
+
+\section{Sviluppi Futuri}
+
+I risultati di questa ricerca aprono diverse direzioni per approfondimenti futuri:
+
+\textbf{Validazione multi-dominio}: replicare l'analisi comparativa su dataset provenienti da domini diversi (finanza, traffico urbano, vendite retail, IoT industriale) per valutare la robustezza delle conclusioni attraverso contesti applicativi eterogenei e identificare eventuali pattern di generalizzazione.
+
+\textbf{Variabilità temporale}: esplorare orizzonti di previsione più estesi (settimanali, mensili) e frequenze di campionamento diverse (sub-orarie, giornaliere) per identificare eventuali punti di transizione dove le architetture deep learning iniziano a offrire vantaggi competitivi rispetto ai modelli statistici.
+
+\textbf{Modelli ibridi e ensemble}: investigare combinazioni pesate di previsioni VAR e deep learning per sfruttare complementarità tra approcci, verificando se l'ensemble superi sistematicamente il miglior modello individuale. Esplorare inoltre architetture che incorporino esplicitamente componenti autoregressivi lineari all'interno di framework neurali.
+
+\vspace{1em}
+
+In conclusione, questa ricerca ha dimostrato che, nel forecasting multi-orizzonte di serie temporali multivariate con caratteristiche strutturali specifiche, modelli statistici classici opportunamente dimensionati possono superare sistematicamente architetture deep learning avanzate. Questo risultato promuove un approccio pragmatico e data-driven alla selezione dei modelli predittivi, in cui la complessità algoritmica viene introdotta solo quando giustificata dalle caratteristiche intrinseche del problema, valorizzando la potenza degli strumenti statistici consolidati che continuano a rappresentare soluzioni competitive ed interpretabili per un'ampia classe di problemi reali.

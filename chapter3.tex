@@ -1,0 +1,187 @@
+\chapter{Modelli}
+La scelta del modello appropriato per il forecasting di serie temporali rappresenta un passaggio critico che influenza direttamente l'accuratezza delle previsioni e l'utilità pratica dei risultati ottenuti. Non esiste un modello universalmente superiore: la selezione ottimale dipende dalle caratteristiche specifiche dei dati, dagli obiettivi dell'analisi e dai vincoli operativi del contesto applicativo.
+L'ecosistema dei modelli predittivi si articola in due macro-categorie principali, ciascuna con filosofie e approcci metodologici distinti:
+
+\begin{itemize}
+    \item \textbf{Modelli Statistici}: Radicati nella teoria matematica e statistica classica, questi modelli si basano su assunzioni esplicite riguardo alla struttura dei dati e ai processi generativi sottostanti. Offrono equazioni matematiche chiare che descrivono le relazioni tra variabili, permettendo di comprendere il meccanismo predittivo.
+    \item \textbf{Modelli Deep Learning}: Emersi con la rivoluzione del machine learning, questi modelli sfruttano architetture neurali per apprendere automaticamente pattern complessi dai dati, senza richiedere assunzioni esplicite sulla struttura sottostante. Possono catturare relazioni non lineari, interazioni di ordine superiore e dipendenze a lungo termine che sfuggirebbero ai modelli tradizionali.
+\end{itemize}
+
+\section{Modelli Statistici}
+
+I modelli statistici rappresentano l'approccio classico al forecasting di serie temporali, fondato su solide basi teoriche matematiche. Questi modelli si distinguono per assunzioni esplicite sulla struttura dei dati e per la capacità di fornire rappresentazioni parametriche trasparenti dei processi stocastici sottostanti.
+
+I principali vantaggi dell'approccio statistico sono:
+
+\begin{itemize}
+    \item \textbf{Interpretabilità}: ogni parametro ha un significato statistico preciso
+    \item \textbf{Fondamento teorico}: proprietà asintotiche dimostrate e test diagnostici consolidati
+    \item \textbf{Efficienza parametrica}: modellazione di dinamiche complesse con pochi parametri
+    \item \textbf{Stabilità computazionale}: convergenza garantita attraverso metodi di stima consolidati
+\end{itemize}
+
+I modelli statistici procedono in modo incrementale, partendo da strutture semplici (AR, MA) per costruire architetture progressivamente più sofisticate (ARMA, ARIMA, VAR) in grado di gestire non-stazionarietà e interdipendenze multivariate.
+
+\subsection{Autoregression e Moving Average}
+Il modello \textbf{AutoRegressivo (AR)} è una rappresentazione di un tipo di processo aleatorio; in quanto tale, può essere utilizzato per descrivere alcuni processi che variano nel tempo.
+Il modello autoregressivo specifica che la variabile di output dipende linearmente dai propri valori passati e da un termine stocastico.
+La notazione \( \mathrm{AR}(p) \) indica un modello autoregressivo di ordine \( p \) \cite{box1970time,brockwell2002introduction,chatfield2003analysis}.
+Il modello \( \mathrm{AR}(p) \) è definito come:
+\begin{equation}
+X_t = \sum_{i=1}^{p} \phi_i X_{t-i} + \varepsilon_t
+\end{equation}
+dove:
+\begin{itemize}
+\item $X_t$ = valore della serie temporale al tempo $t$ (valore corrente)
+\item $X_{t-i}$ = valori passati della serie ($X_{t-1}, X_{t-2}, \ldots, X_{t-p}$)
+\item $\phi_1, \ldots, \phi_p$ = parametri autoregressivi del modello
+\item $\varepsilon_t$ = rumore bianco
+\end{itemize}
+
+Il modello \textbf{Moving Average (MA)} è un modello statistico utilizzato nell'analisi delle serie temporali che specifica come la variabile di output dipenda da una combinazione lineare di termini di errore casuali passati \cite{box1970time,brockwell2002introduction}.
+La notazione \( \mathrm{MA}(q) \) indica un modello di media mobile di ordine \( q \), che può essere espresso come:
+\begin{equation}
+X_t = \varepsilon_t + \sum_{j=1}^{q} \theta_j\varepsilon_{t-j}
+\end{equation}
+dove:
+\begin{itemize}
+   \item $X_t$ = valore al tempo $t$
+   \item $\varepsilon_t$ = termini di rumore bianco
+   \item $\theta_j$ = parametri di media mobile
+   \item $q$ = ordine del modello
+\end{itemize}
+
+\subsection{ARMA}
+La combinazione di AR e MA forma un nuovo modello chiamato \textbf{ARMA (autoregressive-moving-average)}\cite{box1970time,chatfield2003analysis}.
+
+I modelli autoregressivi a media mobile (ARMA) rappresentano un approccio per descrivere processi stocastici (debolmente) stazionari utilizzando contemporaneamente componenti autoregressiva (AR) e di media mobile (MA). Costituiscono uno strumento fondamentale per comprendere le dinamiche di una serie temporale e prevedere valori futuri.
+
+La componente AR implica la regressione della variabile sui propri valori passati, mentre la componente MA modella l'errore come combinazione lineare di shock casuali verificatisi in momenti precedenti.
+
+Il modello è comunemente denotato come \( \mathrm{ARMA}(p,q) \), dove \( p \) rappresenta l'ordine della componente autoregressiva e \( q \) l'ordine della componente di media mobile.
+
+\subsection{ARIMA}
+Il modello ARMA può essere esteso per trattare serie temporali non stazionarie attraverso l'introduzione di una componente di \textbf{integrazione (I)}, dando origine al modello \textbf{ARIMA (AutoRegressive Integrated Moving Average)}\cite{box1970time,hamilton1994time}.
+
+L'integrazione consiste nel differenziare la serie temporale un numero \( d \) di volte per renderla stazionaria prima di applicare il modello ARMA.
+
+Il modello ARIMA è denotato come \( \mathrm{ARIMA}(p,d,q) \) dove \( p \) rappresenta l'ordine della componente AR, \( d \) l'ordine di integrazione (numero di differenziazioni) e \( q \) l'ordine della componente MA. Il modello \( \mathrm{ARIMA}(p,d,q) \) può essere definito come:
+\begin{equation}
+\nabla^d X_t = \sum_{i=1}^{p} \phi_i \nabla^d X_{t-i} + \varepsilon_t + \sum_{j=1}^{q} \theta_j \varepsilon_{t-j}
+\end{equation}
+dove:
+\begin{itemize}
+\item $\nabla^d X_t$ = serie differenziata di ordine $d$
+\item $\phi_i$ = parametri autoregressivi ($i = 1, 2, \ldots, p$)
+\item $\theta_j$ = parametri della media mobile ($j = 1, 2, \ldots, q$)
+\item $\varepsilon_t$ = rumore bianco
+\end{itemize}
+
+\subsection{Vector Autoregression (VAR)}
+
+Il modello \textbf{Vector Autoregression (VAR)} rappresenta un'estensione multivariata dei modelli autoregressivi \cite{lutkepohl2005new}, consentendo l'analisi simultanea di più serie temporali correlate. A differenza dei modelli univariati precedentemente descritti, il VAR cattura le interdipendenze dinamiche tra diverse variabili temporali.
+
+Nel modello VAR, ogni variabile del sistema viene espressa come funzione lineare dei valori ritardati di tutte le variabili del sistema stesso, inclusi i propri valori passati.
+
+Un modello \( \mathrm{VAR}(p) \) per un sistema di $n$ variabili può essere definito come:
+\begin{equation}
+\mathbf{Y}_t = \mathbf{c} + \sum_{i=1}^{p} \mathbf{A}_i \mathbf{Y}_{t-i} + \boldsymbol{\varepsilon}_t
+\end{equation}
+dove:
+\begin{itemize}
+\item $\mathbf{Y}_t$ = vettore delle $n$ variabili endogene al tempo $t$
+\item $\mathbf{c}$ = vettore delle costanti di dimensione $n \times 1$
+\item $\mathbf{A}_i$ = matrici dei coefficienti di dimensione $n \times n$ per il ritardo $i$
+\item $\boldsymbol{\varepsilon}_t$ = vettore dei termini di errore di dimensione $n \times 1$
+\item $p$ = ordine massimo dei ritardi nel modello
+\end{itemize}
+
+\section{Modelli Deep Learning}
+
+I modelli di \textbf{Deep Learning} sono rappresentano una rivoluzione totale nell'approccio al forecasting delle serie temporali. Sfruttando \textbf{reti neurali profonde} introducendo metodologie che superano i limiti dei modelli statistici tradizionali attraverso l'apprendimento automatico di relazioni complesse nei dati.
+
+Le architetture deep learning si distinguono, infatti,  per la loro capacità di:
+\begin{itemize}
+\item \textbf{Apprendimento automatico delle feature}: estrazione autonoma di caratteristiche rilevanti dai dati.
+\item \textbf{Modellazione di non linearità}: cattura di relazioni complesse e non lineari tra variabili.
+\item \textbf{Gestione di dipendenze a lungo termine}: capacità di mantenere informazioni rilevanti anche attraverso sequenze temporali estese.
+\item \textbf{Scalabilità}: efficace gestione di dataset di grandi dimensioni e alta frequenza
+\end{itemize}
+
+\subsubsection{Architetture principali}
+Esistono diverse architetture di reti neurali profonde, che si distinguono per struttura e metodologia, ciascuna caratterizzata da specifici punti di forza nel catturare relazioni e pattern nei dati storici. Le principali sono:
+
+Le principali architetture neurali utilizzate nell'analisi delle serie temporali includono:
+\begin{itemize}
+    \item \textbf{Recurrent Neural Networks (RNN)}: sono progettate per elaborare dati sequenziali, in cui ogni stato nascosto dipende sia dall’input corrente che dallo stato precedente, consentendo di modellare dipendenze temporali. Il loro punto di forza principale è la capacità di catturare informazioni sequenziali e dinamiche nei dati; tuttavia, soffrono di difficoltà nel mantenere a lungo le dipendenze a causa dei problemi di vanishing ed exploding gradient, che ne limitano l’efficacia su serie molto estese.
+    \item \textbf{Convolutional Neural Networks (CNN)}: sono basate su strati convoluzionali che estraggono automaticamente caratteristiche locali dai dati attraverso filtri appresi, risultando particolarmente efficaci nell’elaborazione di segnali strutturati come immagini e sequenze. Offrono un’alta efficienza computazionale, parallelizzazione naturale e buone prestazioni nel riconoscimento di strutture locali. La principale limitazione è la difficoltà nel catturare dipendenze a lungo raggio, essendo focalizzate principalmente su finestre temporali locali.
+    \item \textbf{Transformer}: sono basate su meccanismi di attenzione che permettono di modellare le dipendenze tra elementi di una sequenza senza ricorrenza o convoluzione. Questo li rende particolarmente potenti nel catturare relazioni a lungo termine e altamente parallelizzabili, permettendo l’elaborazione efficiente di grandi dataset. Tuttavia, presentano un’elevata complessità computazionale, soprattutto con sequenze molto lunghe, e richiedono tipicamente grandi quantità di dati per un addestramento efficace.
+\end{itemize}
+
+Bisogna, comunque, tenere conto che queste architetture rappresentano i pilastri del deep learning sequenziale, ma raramente vengono usate in forma pura. In applicazioni reali, vengono spesso combinate, modificate o estese per creare modelli ibridi e specifici, progettati per affrontare le sfide specifiche di domini applicativi particolari.
+
+\subsection{LSTM}
+
+\textbf{Long Short-Term Memory (LSTM)} è un tipo di Rete Neurale Ricorrente (RNN) progettata specificamente per mitigare i problemi relativi al \textit{vanishing gradient}, una criticità molto comune nelle RNN tradizionali che limita la capacità di apprendere dipendenze a lungo termine \cite{hochreiter1997lstm} . L'obiettivo principale delle LSTM è fornire una memoria a breve termine per le RNN che può persistere anche per migliaia di passi temporali, conferendo un vantaggio significativo grazie alla relativa insensibilità alla lunghezza degli intervalli temporali.
+
+\section{Architettura delle LSTM}
+
+L'architettura di una LSTM si basa su una \textbf{cella di memoria} (\textit{cell state}) che rappresenta il componente centrale del sistema, controllata da tre meccanismi fondamentali denominati gate: 
+
+\FloatBarrier
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/LSTM_architecture (1).png}
+\caption{Architettura LSTM}
+\label{fig:plot_daily}
+\end{figure}
+
+\begin{itemize}
+    \item L'\textbf{Input Gate} costituisce il meccanismo di controllo responsabile della selezione delle informazioni provenienti dal nuovo input da aggiungere alla cella di memoria. Questo componente opera come un filtro adattivo che valuta l'importanza delle nuove informazioni nel contesto dello stato corrente della rete.
+Il gate elabora simultaneamente l'input corrente e lo stato nascosto precedente, applicando una trasformazione lineare seguita da una funzione di attivazione sigmoide. Il risultato produce valori compresi nell'intervallo [0,1], dove valori prossimi a 1 indicano informazioni da memorizzare integralmente, mentre valori prossimi a 0 segnalano informazioni da scartare.
+\item Il \textbf{Forget Gate} rappresenta il meccanismo deputato alla rimozione selettiva di informazioni precedentemente memorizzate nella cella. Questo componente è fondamentale per prevenire l'accumulo di informazioni obsolete che potrebbero compromettere le prestazioni del modello e interferire con l'apprendimento di nuovi pattern. L'architettura del Forget Gate rispecchia quella dell'Input Gate, processando l'input corrente e lo stato nascosto precedente attraverso parametri dedicati. La funzione sigmoide produce output nell'intervallo [0,1], dove valori vicini a 0 comportano la rimozione quasi completa dell'informazione corrispondente, mentre valori vicini a 1 indicano la conservazione dell'informazione esistente.
+\item L'\textbf{Output Gate} controlla la selezione e l'estrazione delle informazioni dalla cella di memoria per la generazione dell'output. Non tutte le informazioni memorizzate risultano necessariamente rilevanti per la predizione corrente, pertanto questo gate implementa una strategia di filtraggio mirato.
+Il meccanismo opera secondo la stessa architettura degli altri gate, analizzando l'input corrente e lo stato nascosto precedente per determinare quali componenti del contenuto della cella debbano influenzare l'output finale e lo stato nascosto successivo.
+\end{itemize}
+
+\subsubsection{Cell State Update}
+
+L'aggiornamento dello stato della cella costituisce il processo centrale dell'architettura LSTM, combinando le decisioni dei tre gate attraverso operazioni di modulazione elemento per elemento. Il processo si articola in due fasi distinte:
+
+La \textbf{fase di dimenticanza selettiva} implementa la rimozione parziale o totale delle informazioni esistenti secondo le direttive del Forget Gate. Questa operazione di prodotto elemento per elemento permette un controllo granulare sulla ritenzione delle informazioni storiche.
+La \textbf{fase di integrazione} incorpora le nuove informazioni candidate, preventivamente filtrate dall'Input Gate. Le informazioni candidate vengono generate attraverso una trasformazione lineare dell'input corrente e dello stato nascosto precedente, seguita dall'applicazione della funzione tangente iperbolica per normalizzare i valori nell'intervallo [-1,1].
+
+\subsubsection{Hidden State}
+
+Lo stato nascosto rappresenta l'output filtrato della cella di memoria, ottenuto attraverso l'applicazione dell'Output Gate al contenuto normalizzato della cella. La normalizzazione viene ottenuta applicando la funzione tangente iperbolica al contenuto della cella, mentre l'Output Gate determina quali componenti di questo contenuto normalizzato debbano essere propagate come stato nascosto.
+Questa architettura a due livelli - stato della cella e stato nascosto - permette alla LSTM di mantenere informazioni dettagliate nella memoria interna mentre presenta una rappresentazione filtrata e task-specifica all'ambiente esterno, ottimizzando così le prestazioni su compiti che richiedono la gestione di dipendenze temporali complesse.
+
+\subsection{TFT}
+
+Il \textbf{Temporal Fusion Transformer (TFT)} rappresenta un'architettura neurale avanzata specificamente progettata per gestire la complessità delle previsioni multi-orizzonte in serie temporali \cite{lim2021tft}. Il modello produce previsioni quantile per multipli orizzonti temporali, fornendo non solo stime puntuali ma anche intervalli di confidenza che quantificano l'incertezza predittiva. Questa capacità risulta essenziale in contesti applicativi dove la comprensione del rischio associato alle previsioni è critica per il processo decisionale.
+\subsubsection{Architettura}
+
+\FloatBarrier
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/TFT_archi.png}
+\caption{Architettura TFT}
+\label{fig:plot_daily}
+\end{figure}
+TFT implementa un'architettura modulare organizzata in cinque componenti principali interconnessi attraverso meccanismi di gating adattivi. Il flusso computazionale inizia con la trasformazione degli, input formati da un mix di dati storici e statici, in rappresentazioni vettoriali di dimensione uniforme, procede attraverso meccanismi di selezione e contestualizzazione, e termina con la generazione di previsioni attraverso elaborazione temporale multistep. L'elemento caratterizzante dell'architettura è l'integrazione di meccanismi di attenzione derivati dai Transformer con componenti ricorrenti LSTM, combinati attraverso Gated Residual Networks che fungono da unità computazionali di base. Questa struttura ibrida permette di catturare sia dipendenze locali che pattern globali nelle serie temporali, mantenendo al contempo l'interpretabilità delle decisioni del modello.
+
+Le componenti principali dell'architettura sono:
+\begin{itemize}
+    \item \textbf{Gated Residual Networks (GNR)} Le GRN costituiscono l'unità computazionale fondamentale, presente in molteplici punti dell'architettura. Ogni GRN processa un input primario attraverso trasformazioni non lineari, con la possibilità di condizionamento tramite un vettore di contesto. Il meccanismo di gating interno, implementato tramite Gated Linear Units, determina quanto del processing non lineare debba contribuire all'output finale. Questa capacità di modulazione permette al network di implementare trasformazioni di complessità variabile a seconda delle caratteristiche dell'input.
+    \item \textbf{Variable Selection Networks} I meccanismi di selezione delle variabili operano separatamente su input statici, passati e futuri, generando pesi di importanza specifici per ogni istanza. Attraverso l'applicazione di softmax ai pesi generati da una GRN dedicata, il modello identifica quali feature siano rilevanti per la previsione corrente. Questo processo di selezione adattativa riduce l'impatto del rumore e migliora la generalizzazione, particolarmente in presenza di molte variabili potenzialmente irrilevanti.
+    \item \textbf{Static Covariate Encoders} Gli encoder per metadata statiche generano vettori di contesto che influenzano l'elaborazione a diversi livelli dell'architettura. Invece di trattare le informazioni statiche come semplici feature aggiuntive, il TFT le utilizza per condizionare la selezione delle variabili temporali, inizializzare gli stati delle reti ricorrenti, e arricchire le rappresentazioni temporali. Questo approccio permette alle caratteristiche invarianti nel tempo di modulare appropriatamente l'interpretazione delle dinamiche temporali.
+    \item \textbf{Temporal Fusion Decode} Il decoder temporale integra elaborazione locale e globale attraverso una combinazione di layer LSTM e meccanismi di attenzione Transformer based. Il layer sequence-to-sequence LSTM cattura pattern e dipendenze locali, mentre il meccanismo di self-attention interpretabile identifica relazioni a lungo termine. L'attenzione multi-head modificata mantiene l'interpretabilità condividendo i pesi dei valori tra tutti gli head, permettendo di analizzare direttamente quali passi temporali influenzino maggiormente le previsioni.
+\end{itemize}
+
+\subsubsection{Funzionamento del modello}
+La generazione delle previsioni procede attraverso l'elaborazione sequenziale degli input attraverso tutti i componenti dell'architettura. Le variabili rilevanti vengono selezionate dinamicamente, le informazioni statiche condizionano l'elaborazione temporale, e i meccanismi di attenzione aggregano informazioni da tutti i passi temporali rilevanti.
+Per ogni orizzonte temporale, il modello produce simultaneamente previsioni per diversi quantili della distribuzione predittiva. Questo approccio fornisce non solo stime puntuali ma anche una quantificazione dell'incertezza, essenziale per decisioni informate in contesti applicativi. Le trasformazioni lineari finali, specifiche per ogni quantile, mappano le rappresentazioni latenti nelle previsioni finali.
+L'interpretabilità emerge naturalmente dall'architettura attraverso tre meccanismi principali: i pesi di selezione delle variabili rivelano l'importanza di ogni input, le matrici di attenzione visualizzano pattern temporali appresi, e l'analisi delle variazioni nei pattern di attenzione permette di identificare cambi di regime o eventi anomali. Questa trasparenza distingue il TFT da approcci puramente black-box, rendendolo particolarmente adatto per applicazioni dove la comprensione del processo decisionale è critica quanto l'accuratezza predittiva.
+
+
+
